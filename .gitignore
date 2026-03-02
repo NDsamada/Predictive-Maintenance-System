@@ -1,0 +1,7 @@
+```text
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+__pycache__/
+.env
