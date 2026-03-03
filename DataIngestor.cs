@@ -23,34 +23,34 @@ if(File.Exists(filePath))
 {
     Console.WriteLine("File found: " + filePath);
     
-    var lines = File.ReadAllLines(filePath);
-    int index = 0;
-    foreach(var line in lines)
-    {   
-        if(index == 0) // Skip header row to prevent parsing errors
-        {   
-            index++;
-            continue; 
+    using (var reader = new StreamReader(filePath))
+    {
+        // Skip the header
+        reader.ReadLine();
+    
+        while (!reader.EndOfStream)
+        {
+            var line = reader.ReadLine();
+            if (string.IsNullOrWhiteSpace(line)) continue;
+    
+            var cols = line.Split(',');
+            
+            // Add safety check
+            if (cols.Length < 10) continue;
+    
+            table.Rows.Add(
+                ToDbValue(ParseInt(cols[0])),
+                cols[1],
+                cols[2],
+                ToDbValue(ParseDouble(cols[3])),
+                ToDbValue(ParseDouble(cols[4])),
+                ToDbValue(ParseDouble(cols[5])),
+                ToDbValue(ParseDouble(cols[6])),
+                ToDbValue(ParseInt(cols[7])),
+                cols[8],
+                cols[9]
+            );
         }
-        
-        // Split by comma (standard CSV parsing)
-        string[] columns = line.Split(',');
-
-        // TRANSFORM: Converting raw strings into strong C# types
-        DataRow row = table.NewRow();
-        row["UDI"] = ToDbValue(ParseInt(columns[0]));
-        row["ProductID"] = ToDbValue(columns[1]);
-        row["Type"] = ToDbValue(columns[2]);
-        row["AirTemp_K"] = ToDbValue(ParseDouble(columns[3]));
-        row["ProcessTemp_K"] = ToDbValue(ParseDouble(columns[4]));
-        row["RotationalSpeed_RPM"] = ToDbValue(ParseDouble(columns[5]));
-        row["Torque_Nm"] = ToDbValue(ParseDouble(columns[6]));
-        row["ToolWear_min"] = ToDbValue(ParseInt(columns[7]));
-        row["Target"] = ToDbValue(columns[8]);
-        row["FailureType"] = ToDbValue(columns[9]);
-        
-        table.Rows.Add(row);
-        index++;
     }
 }
 else
